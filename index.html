@@ -1419,7 +1419,7 @@ const GIGS=[
   draw(){for(const q of this.l){const y=q[1]+sin(T*1.6+q[0])*.12;mPuff.put(TRS(q[0],y,q[2],0,.95,1.12,.95),q[3]);mRod.put(limb([q[0],y-.5,q[2]],[q[0]+sin(T+q[2])*.08,y-1.5,q[2]],.018),[.95,.95,.9])}},tagged:lost}];
 const phoneAt=()=>pl.car||gig||pl.p[1]>2.4?-1:PHONES.findIndex(p=>hyp(p[0]-pl.p[0],p[1]+.3-pl.p[2])<2.1);
 const jobTick=dt=>{if(gig){gigT-=dt;if(gigT<=0){gig.out?gig.out():endGig(0,'Out of time. Ring again to retry');return}}job.tick(dt)};
-const addHeat=h=>{heat=min(5,heat+h);calm=0};
+const addHeat=h=>{heat=min(5,heat+h);calm=0},petty=h=>{if(heat<1){heat=min(1,heat+h);calm=0}};
 const bank=()=>{if(pl.carry){const c=pl.carry,w=pay(worth());pl.carry=0;dare('tins',c);ding();toast(`Banked $${w}`);store();job.bank&&job.bank(c);for(const l of loot)if(!l.on)l.t=min(l.t,20)}else job.bank&&job.bank(0);if(heat>0&&!geese.some(g=>hyp(g.p[0]-DEN.x,g.p[2]-DEN.z)<4))heat=0};
 const tagged=()=>startEnd('bust');
 const place=(x,y,z)=>{if(xr.on){const h=headL();P0[0]=x-h[0];P0[1]=y+.52-h[1];P0[2]=z-h[2];xr.h.forEach(q=>q.p=null)}pl.p=[x,y,z]};
@@ -1495,7 +1495,7 @@ const folkStep=(f,dt)=>{if(f.par){kidStep(f,dt);return}if(f.grabbing||f.held){f.
  const dx=me[0]-f.x,dz=me[2]-f.z,nd=hyp(dx,dz)||.01,mv=hyp(pl.v[0],pl.v[2]);
  if(f.doll){const d=f.doll,end=stepDoll(d,dt);if(f.out>0&&d.still>.2&&d.t>1){if(hyp(pl.p[0]-f.x,pl.p[2]-f.z)>45||save.turf[f.gang])f.out-=dt;if(f.out>0){f.x=d.p[0][0];f.z=d.p[0][2];return}f.hp=f.boss?6:3}if(d.up<0){f.x=d.p[0][0];f.z=d.p[0][2];f.y=groundH(f.x,f.z);if((d.t>1.1&&d.still>.25||d.t>4.5)&&!(f.lie>T)){const q=[f.x,d.p[0][1]+.2,f.z];collide(q,.35);f.x=q[0];f.z=q[2];let g=groundH(f.x,f.z);if(d.p[0][1]-g>1)g=d.p[0][1]-.25;f.y=g;riseDoll(d,f.x,g,f.z,lieYaw(d),1.05)}}else{f.yaw=d.yaw}if(end){f.doll=null;f.sz1=d.sc;anger(f,f.robbed?'car':'down');f.robbed=0}return}
  // walked into, or barged over at a run
- if(!pl.car&&!pl.jack&&pl.tum<=0&&nd<.72&&abs(me[1]-.75-f.y)<1.1&&!(f.stg>.3)){const a=-dx/nd,b=-dz/nd,into=pl.v[0]*a+pl.v[2]*b;f.x+=a*(.74-nd);f.z+=b*(.74-nd);if(into>6.3){knock(f,[pl.v[0]*.75,2.6,pl.v[2]*.75]);pl.v[0]*=.45;pl.v[2]*=.45;pl.hurt=.2;thud(.7);xr.buzz(.7);addHeat(.15);return}if(into>.9&&T-(f.bt||-9)>.9){f.bt=T;f.stg=.55;f.sx=a;f.sz=b;f.sp=1.4+into*.35;f.sw=0;pl.v[0]*=.4;pl.v[2]*=.4;thud(.35);xr.buzz(.4);if(!f.hunt||!(f.mad>0))anger(f,'bump')}}
+ if(!pl.car&&!pl.jack&&pl.tum<=0&&nd<.72&&abs(me[1]-.75-f.y)<1.1&&!(f.stg>.3)){const a=-dx/nd,b=-dz/nd,into=pl.v[0]*a+pl.v[2]*b;f.x+=a*(.74-nd);f.z+=b*(.74-nd);if(into>6.3){knock(f,[pl.v[0]*.75,2.6,pl.v[2]*.75]);pl.v[0]*=.45;pl.v[2]*=.45;pl.hurt=.2;thud(.7);xr.buzz(.7);return}if(into>.9&&T-(f.bt||-9)>.9){f.bt=T;f.stg=.55;f.sx=a;f.sz=b;f.sp=1.4+into*.35;f.sw=0;pl.v[0]*=.4;pl.v[2]*=.4;thud(.35);xr.buzz(.4);if(!f.hunt||!(f.mad>0))anger(f,'bump')}}
  const go=(yaw,sp)=>{f.yaw+=wrap(yaw-f.yaw)*min(1,dt*9);const q=[f.x+sin(f.yaw)*sp*dt,f.y+.8,f.z+cos(f.yaw)*sp*dt];collide(q,.32);f.x=q[0];f.z=q[2];f.gait=sp;f.ph+=dt*sp*(sp>2.5?3.5:6.4)};
  f.ph=f.ph||0;const gy=groundH(f.x,f.z);
  if(f.stg>0){f.stg-=dt;const k=max(0,f.stg/.55)*f.sp,q=[f.x+f.sx*k*dt*2,f.y+.8,f.z+f.sz*k*dt*2];collide(q,.32);f.x=q[0];f.z=q[2];if(f.stg<=0&&!(f.mad>0)&&!f.loose&&!f.sc&&!f.brain)settle(f);return}
@@ -1672,7 +1672,7 @@ const sim=dt=>{T+=dt;const me=pl.p;
  for(const l of loot){if(!l.on){l.t-=dt;if(l.t<0)l.on=true}else if(!pl.car&&(near(me,...l.p,1.3)||xr.on&&xr.h.some(h=>h.p&&near(h.p,...l.p,.6)))){l.on=false;l.t=120;pl.carry++;addHeat(.3);ding();xr.buzz(.5);hudDirty=true}}
  wreckage(dt);
  // geese
- const want=heat>.9?Math.ceil(heat*1.6):0;if(!end&&geese.length<want&&Math.random()<dt*1.5){const a=Math.random()*2*PI,d=32+Math.random()*14,x=clamp(me[0]+sin(a)*d,-EDGE,EDGE),z=clamp(me[2]+cos(a)*d,-EDGE,EDGE+10);const p=[Math.round(x/P)*P,.5,z];if(hyp(p[0]-me[0],p[2]-me[2])>15){geese.push({p,v:[0,0,0],yaw:0,st:0,h:Math.random()*4});honk(.06)}}
+ if(heat>0&&heat<=1)heat=max(0,heat-dt*.03);const want=heat>.6?[0,1,2,4,6,8][min(5,Math.ceil(heat))]:0;if(!end&&geese.length<want&&Math.random()<dt*1.5){const a=Math.random()*2*PI,d=32+Math.random()*14,x=clamp(me[0]+sin(a)*d,-EDGE,EDGE),z=clamp(me[2]+cos(a)*d,-EDGE,EDGE+10);const p=[Math.round(x/P)*P,.5,z];if(hyp(p[0]-me[0],p[2]-me[2])>15){geese.push({p,v:[0,0,0],yaw:0,st:0,h:Math.random()*4});honk(.06)}}
  let close=99;for(let i=geese.length;i--;){if(end){gEnd(geese[i],i,dt);continue}const g=geese[i],dx=me[0]-g.p[0],dy=me[1]-.6-g.p[1],dz=me[2]-g.p[2],h=hyp(dx,dz),d=hyp(h,dy);
   if(d>95||!want&&(d>30||g.gone>8)){geese.splice(i,1);continue}g.gone=want?0:(g.gone||0)+dt;
   if(g.st){g.st=max(0,g.st-dt);g.v[1]-=14*dt;g.v[0]*=1-dt;g.v[2]*=1-dt}else{close=min(close,d);const sp=pl.car?15+heat:4.6+heat*.75,s=want?1:-1;g.v[0]=lerp(g.v[0],dx/(h||1)*sp*s,dt*3);g.v[2]=lerp(g.v[2],dz/(h||1)*sp*s,dt*3);if(dy>1||g.bl>0||!want)g.v[1]=lerp(g.v[1],g.bl>0?6:4+heat*.35,dt*4);else g.v[1]-=9*dt;g.bl=max(0,(g.bl||0)-dt);g.yaw=Math.atan2(g.v[0],g.v[2]);
@@ -1754,7 +1754,7 @@ progress();$('swap').onclick=()=>{newDare();store();progress()};
 const keys={},stick={x:0,y:0,id:null};let jumpQ=0;
 const flat=dt=>{const spr=(keys.ShiftLeft||keys.ShiftRight)&&pl.st>1&&!gun.aim&&!pl.car;let ix=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+stick.x,iy=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)+stick.y;const m=hyp(ix,iy);if(m>1){ix/=m;iy/=m}lookT-=dt;pl.bop=max(0,pl.bop-dt);jumpQ=max(0,jumpQ-dt);pl.gl=!!(save.glide&&(keys.Space||boostHeld)&&!pl.gr&&!pl.car&&!pl.jack&&!end&&pl.climb<=0&&pl.tum<=0&&pl.v[1]<-1.5);if(pl.grab&&pl.grab.ph=='pull'){jumpQ=0;return}if(pl.jack){if(jumpQ&&pl.jack.ph=='fight'){pl.jack=null;jumpQ=0}else{jackStep(dt);return}}
  if(pl.car){const c=pl.car;drive(c,max(0,iy),max(0,-iy),ix,dt);nitro(c,keys.Space||boostHeld,dt);if(pl.car){pl.p=[c.x,c.y+1.25,c.z];pl.yaw=c.yaw;if(lookT<0)camYaw+=wrap(c.yaw-camYaw)*min(1,dt*3)}jumpQ=0;return}
- if(pl.tum>0||end)ix=iy=jumpQ=0;const fx=sin(camYaw),fz=cos(camYaw),wx=fx*iy-fz*ix,wz=fz*iy+fx*ix,sp=(8+min(save.job,4)*.4)*(T<pl.fast?1.35:1)*(pl.gl?1.5:1)*(pl.blk?.45:held?.7:gun.on&&gun.aim?.5:spr&&m>.3?1.38:1),ctl=pl.dodge>0?1.2:pl.tum>0?.8:pl.gr?12:pl.gl?2.4:4;
+ if(pl.tum>0||end)ix=iy=jumpQ=0;const fx=sin(camYaw),fz=cos(camYaw),wx=fx*iy-fz*ix,wz=fz*iy+fx*ix,sp=(9.6+min(save.job,4)*.4)*(T<pl.fast?1.35:1)*(pl.gl?1.5:1)*(pl.blk?.45:held?.7:gun.on&&gun.aim?.5:spr&&m>.3?1.38:1),ctl=pl.dodge>0?1.2:pl.tum>0?.8:pl.gr?12:pl.gl?2.4:4;
  pl.v[0]=lerp(pl.v[0],wx*sp,min(1,dt*ctl));pl.v[2]=lerp(pl.v[2],wz*sp,min(1,dt*ctl));pl.v[1]-=20*dt;if(pl.gl)pl.v[1]=lerp(pl.v[1],-2.3,min(1,dt*9));if(pl.tum>0&&pl.gr){const k=Math.exp(-3.2*dt);pl.v[0]*=k;pl.v[2]*=k}
  if(spr&&m>.3&&pl.gr)useSt(dt*15);if(m>.1){if(!gun.on&&!(pl.bop>0)&&!(pl.blk&&foe2())&&pl.dodge<=0)pl.yaw+=wrap(Math.atan2(wx,wz)-pl.yaw)*min(1,dt*12);if(lookT<0&&stick.id!=null)camYaw+=wrap(pl.yaw-camYaw)*min(1,dt*.7)}
  if(pl.climb>0){pl.climb-=dt;if(m>.2&&wx*pl.face[0]+wz*pl.face[2]<0){pl.v[1]=5.4;pl.v[0]-=pl.face[0]*14*dt;pl.v[2]-=pl.face[2]*14*dt}}
@@ -1778,7 +1778,7 @@ const xr={on:false,bl:1.06,wall:1,pt:0,lift:0,ry:0,ses:null,ref:null,head:[0,1.5
  seat(){const c=pl.car;xr.ry=c.yaw+PI-xr.hy;xr.sh=[...xr.head];xr.h.forEach(h=>{h.p=null;h.t=false})}};
 const headL=()=>{const q=rotY(xr.ry,xr.head[0],xr.head[2]);return[q[0],xr.head[1],q[1]]};
 const TALL=1.3,LEGB=TALL-.24,ARM=TALL-.66; // eye height of the townsfolk, bottom of the body, and how much further down the paws reach to match
-const low1=l=>{const d=xr.head[1]-l[1];return[l[0],l[1]-ARM*clamp((d-.15)/.45,0,1),l[2]]},pawW=h=>toW(low1(h.l));
+const low1=l=>{const d=xr.head[1]-l[1];const t=clamp((d-.34)/.3,0,1);return[l[0],l[1]-ARM*t*t*(2-t),l[2]]},pawW=h=>toW(low1(h.l));
 const toW=l=>{const q=rotY(xr.ry,l[0],l[2]);return[P0[0]+q[0],P0[1]+l[1],P0[2]+q[1]]};
 const HR=.05,REACH=1.45,STEP=1/60; // palm-sized contact ball, real arm length, 60 physics steps a second
 const vrStep=(dt,inp)=>{pl.gl=false;if(pl.grab){let sp=0;xr.h.forEach(h=>{const v=h.pg?hyp(h.l[0]-h.pg[0],h.l[1]-h.pg[1],h.l[2]-h.pg[2])/dt:0;h.pg=[...h.l];if(v>1.2)sp+=min(v,4)*.11});xr.punch=sp}if(end||pl.grab&&pl.grab.ph=='pull'){xr.h.forEach(h=>{h.p=pawW(h);h.t=false;h.pl=[...h.l]});xr.gl=true;return}const HL=headL(),h0=inp[0],h1=inp[1];
@@ -1799,16 +1799,16 @@ const vrStep=(dt,inp)=>{pl.gl=false;if(pl.grab){let sp=0;xr.h.forEach(h=>{const 
   h.sp=hyp(h.l[0]-h.pl[0],h.l[1]-h.pl[1],h.l[2]-h.pl[2])/dt;h.pl=[...h.l];h.sn=hit?(h.n||[0,1,0]):null;
   if(hit){if(!h.t){thud(clamp(h.sp*.12,.05,.5));xr.buzz(.35,i)}touch++;if(h.n){if(pin){hold++;xr.wall=1}else{const k=run?1:.1,g=[0,1,2].map(j=>t[j]-q[j]),z=g[0]*h.n[0]+g[2]*h.n[2];if(run)hold++;xr.wall-=dt*.62;for(let j=0;j<3;j++)q[j]+=(g[j]-(h.n[j]||0)*z)*(1-k)}}else{hold++;xr.wall=1}for(let j=0;j<3;j++)D[j]+=q[j]-t[j]}
   h.t=hit;h.p=q;if(h.sp>2.2)vrPunch(h,i,q)});
- if(touch)for(let j=0;j<3;j++)P0[j]+=D[j]/touch;
+ if(touch){const fl=xr.h.every(h=>!h.t||!h.n);xr.fl=fl;for(let j=0;j<3;j++){const m=D[j]/touch,e=fl&&j!=1?m*.8:0;P0[j]+=m+e;if(e)for(const h of xr.h)if(h.t)h.p[j]+=e}}
  if(touch&&!hold){pl.v[1]-=9.8*dt;P0[1]+=pl.v[1]*dt}else if(!touch){pl.v[1]-=9.8*dt;if(save.glide&&h0.grip&&h1.grip&&pl.v[1]<-1.5&&hyp(xr.h[0].l[0]-xr.h[1].l[0],xr.h[0].l[2]-xr.h[1].l[2])>.8){pl.gl=true;const y=xr.ry+xr.hy+PI,k=min(1,dt*1.6);pl.v[0]=lerp(pl.v[0],sin(y)*8.5,k);pl.v[2]=lerp(pl.v[2],cos(y)*8.5,k);pl.v[1]=lerp(pl.v[1],-2,min(1,dt*6))}for(let j=0;j<3;j++)P0[j]+=pl.v[j]*dt}
- if(save.stick&&hyp(h0.x,h0.y)>.2){const y=xr.ry+xr.hy+PI,f=-h0.y*2.6*dt,s=h0.x*2.6*dt;P0[0]+=sin(y)*f-cos(y)*s;P0[2]+=cos(y)*f+sin(y)*s} // gentle stick walk
+ if(save.stick&&hyp(h0.x,h0.y)>.2){const y=xr.ry+xr.hy+PI,f=-h0.y*5*dt,s=h0.x*5*dt;P0[0]+=sin(y)*f-cos(y)*s;P0[2]+=cos(y)*f+sin(y)*s} // gentle stick walk
  // body: head sphere and chest sphere, stepped from the old head position so walls never let you through
  if(!pl.gr&&(pin||run&&xr.h.some(h=>h.t&&h.n)))xr.bl=max(.42,xr.bl-dt*4);else if(pl.gr)xr.bl=min(LEGB,xr.bl+dt*2.4);const nw=toW(xr.head),old=xr.lh||hw,mv=[0,1,2].map(j=>nw[j]-old[j]),n=min(40,max(1,Math.ceil(hyp(...mv)/.15))),c=[...old],nn=[0,0,0];let gr=false;
  for(let s=0;s<n;s++){for(let j=0;j<3;j++)c[j]+=mv[j]/n;for(const[o,r]of xr.bl>.7?[[0,.2],[-.42,.24],[-.21-xr.bl/2,.24],[-xr.bl,.24]]:[[0,.2],[-.42,.24],[-xr.bl,.24]]){const q=[c[0],c[1]+o,c[2]];if(collide(q,r,nn)){c[0]=q[0];c[1]=q[1]-o;c[2]=q[2];if(!touch){const v=dot(pl.v,nn);if(v<-14.5&&nn[1]>.5&&!onPad())hurt((-v-14.5)*8,'Forgot raccoons cannot fly');if(v<0)for(let j=0;j<3;j++)pl.v[j]-=v*nn[j]}if(nn[1]>.5)gr=true}}}
  for(let j=0;j<3;j++)P0[j]+=c[j]-nw[j];xr.lh=c;
- if(gr)xr.wall=1;if(gr&&!touch){const k=1-min(1,dt*5);pl.v[0]*=k;pl.v[2]*=k}
+ if(gr)xr.wall=1;if(gr&&!touch){const k=1-min(1,dt*2.6);pl.v[0]*=k;pl.v[2]*=k}
  xr.hist.push([0,1,2].map(j=>(P0[j]-st[j])/dt));if(xr.hist.length>8)xr.hist.shift();
- xr.tn=touch?(xr.tn||0)+1:0;if(touch){const v=[0,1,2].map(j=>xr.hist.reduce((a,b)=>a+b[j],0)/xr.hist.length),s=hyp(...v),cap=7+min(save.job,4)*.35,k=hold&&s>.5?min(1.12,cap/s):1;pl.v=v.map(e=>e*k);const n=min(xr.tn,4);if(hold&&touch>1&&n>1){const u=xr.hist.slice(-n).reduce((a,b)=>a+b[1],0)/n;if(u>2.2)pl.v[1]=max(pl.v[1],min(u*1.05,5.9))}}
+ xr.tn=touch?(xr.tn||0)+1:0;if(touch){const v=[0,1,2].map(j=>xr.hist.reduce((a,b)=>a+b[j],0)/xr.hist.length),s=hyp(...v),cap=10.5+min(save.job,4)*.35,k=hold&&s>.5?min(1.12,cap/s):1,kx=hold&&xr.fl&&s>.5?min(1.3,cap/s):k;pl.v=v.map((e,j)=>e*(j==1?k:kx));const n=min(xr.tn,4);if(hold&&touch>1&&n>1){const u=xr.hist.slice(-n).reduce((a,b)=>a+b[1],0)/n;if(u>2.2)pl.v[1]=max(pl.v[1],min(u*1.05,5.9))}}
  pl.p=[c[0],c[1]-.52,c[2]];const b=[...pl.p];bounds();P0[0]+=pl.p[0]-b[0];P0[2]+=pl.p[2]-b[2];pl.yaw=xr.ry+xr.hy+PI;pl.gr=gr};
 
 // ---------- drawing ----------
@@ -2254,12 +2254,12 @@ const hitFolk=(f,n,dir,o={})=>{if(f.kid||f.doll||f.held)return 0;const fighter=f
  if(f.hp>0){f.stg=o.hv?.62:.4;f.sx=dir[0];f.sz=dir[1];f.sp=o.hv?2.2:1.2;f.sw=0;f.cool=.45;f.tw=o.tw||0;if(n>1.7&&!o.gun&&f.hp<=1.6)f.dz=1.7;if(f.hits%3==0&&!o.gun)f.gd=1.5;
   if(f.gang!==undefined){if(!(f.mad>0))rally(f)}else if(!fighter){if(o.gun||f.in&&f.talk=='sell'||Math.random()<.45)scare(f,7);else{f.mad=14;f.hunt=true;f.sw=0;f.gd=.8;yell(f,'chase')}}}
  else{pop('K.O.!',top,1.1);folkOut(f,dir,o.up?5:3.2,o.gun?5.5:o.hv?5:3.6,fighter||!o.gun);if(!xr.on&&!net.mode)slowT=max(slowT,.1)}
- if(f.gang===undefined){if(!f.in)addHeat(.12);crime(f,o.gun?2:1)}return 1};
+ if(f.gang===undefined){if(o.gun){if(!f.in)addHeat(.12);crime(f,2)}else if(T-(crime.p??-99)>25&&crime(f,1))crime.p=T}return 1};
 const scare=(f,t=6)=>{if(f.kid||f.gang!==undefined||f.guard||f.doll)return;f.mad=0;f.hunt=false;f.hold=0;f.fear=T+90;f.brain={k:'flee',t:0,n:t};if(Math.random()<.4)yell(f,'flee')};
 // ---------- witnesses: whoever saw it runs, takes out a phone and calls the geese, unless you stop them ----------
 const seeBy=(f,p)=>{const d=hyp(p[0]-f.x,p[2]-f.z);if(d>20||f.in!==roomAt(p)&&(f.in||roomAt(p)))return false;if(d>4.5&&cos(wrap(Math.atan2(p[0]-f.x,p[2]-f.z)-f.yaw))<-.15)return false;const n=Math.ceil(d/.9);for(let i=1;i<n;i++){const k=i/n;if(collide([lerp(f.x,p[0],k),lerp(f.y+1.3,p[1]+.3,k),lerp(f.z,p[2],k)],.08))return false}return true};
 let crT=-9,callN=0;const crime=(v,sev)=>{const a=T-crT;if(a<2.5&&sev<=(crime.s||0))return;crT=T;crime.s=sev;let n=0,w=0;const L=folk.filter(f=>f!==v&&!f.kid&&!f.doll&&!f.held&&!(f.mad>0)&&f.gang===undefined&&!f.guard&&!f.par&&(!f.brain||f.brain.k=='flee')&&hyp(f.x-pl.p[0],f.z-pl.p[2])<20&&seeBy(f,pl.p)).sort((a,b)=>hyp(a.x-pl.p[0],a.z-pl.p[2])-hyp(b.x-pl.p[0],b.z-pl.p[2]));
- for(const f of L){w++;if(n<(sev>1?3:1)&&(sev>1||Math.random()<.6)){n++;f.brain={k:'call',t:0,run:1.1+Math.random()*1.3};f.cower=0;yell(f,'saw')}else if(sev>1){if(f.in||Math.random()<.5)f.cower=f.in?9:0,f.in||scare(f,7);else scare(f,8)}else{f.hold=3;f.crowd=T+3;if(Math.random()<.5)yell(f,'fight')}}
+ for(const f of L){w++;if(n<(sev>1?3:1)&&(sev>1||Math.random()<.6)){n++;f.brain={k:'call',t:0,sv:sev,run:1.1+Math.random()*1.3};f.cower=0;yell(f,'saw')}else if(sev>1){if(f.in||Math.random()<.5)f.cower=f.in?9:0,f.in||scare(f,7);else scare(f,8)}else{f.hold=3;f.crowd=T+3;if(Math.random()<.5)yell(f,'fight')}}
  if(n)toast(`${n==1?'A witness':n+' witnesses'} saw that! Stop the call`,2.2);else if(sev>1&&!w&&v)toast('Nobody saw a thing',1.6);return n};
 const robT2=f=>f.in&&(f.talk=='sell'||f.till);
 const REG={cafe:140,hats:190,arcade:160,garage:230,soup:40,ammo:320};
@@ -2275,7 +2275,7 @@ const brainStep=(f,dt,go,nd,dx,dz,gy)=>{const b=f.brain;b.t+=dt;f.y=gy;f.gait=0;
  if(b.k=='reg'){const q=f.in;b.h-=dt;if(b.h>0){b.w=(b.w||0)+dt;if((b.c=(b.c||0)-dt)<0){b.c=.42;beep(900+Math.random()*300,1200,.05,.1,'square');const a=rotY(f.yaw,.1,.5);for(let k=0;k<2;k++)throwBit(1,[f.x+a[0],f.y+1.15,f.z+a[1]],[R1()*.8,1.8,R1()*.8],[.35,.75,.35],.09,.6)}if(b.w>4.2){q.rT=T+240;const c=pay((REG[q.k]||120)*(.85+Math.random()*.4));ding();ding();xr.buzz(.7);toast(`Register emptied! +$${c}`,2);for(let k=0;k<16;k++){const d=norm([dx,0,dz]);throwBit(1,[f.x+d[0]*.5,f.y+1.3,f.z+d[2]*.5],[d[0]*3.2+R1()*1.4,2.6+Math.random()*1.6,d[2]*3.2+R1()*1.4],k%3?[.35,.75,.35]:[1,.82,.24],.1,1.6)}addHeat(.5);f.rgT=T+20;f.brain=null;f.cower=9;if(Math.random()<.45){alarm(q)}return 1}face(5)}else{face();if(b.h<-2.2){f.brain=null;f.cower=10;alarm(q)}}return 1}
  if(b.k=='flee'){if(b.t>b.n||nd>26||f.in&&b.t>2.2){if(f.in)f.cower=5;fin();return 1}const a=Math.atan2(-dx,-dz);if(f.in&&roomAt(pl.p)===f.in&&nd>3){f.cower=6;fin();return 1}b.a=(b.a??a)+wrap(a-(b.a??a))*min(1,dt*2);const ox=f.x,oz=f.z;go(b.a+(b.s||0),5);if(hyp(f.x-ox,f.z-oz)<dt*2){b.s=(b.s||0)+dt*5*(b.d||(b.d=Math.random()<.5?-1:1))}else b.s=(b.s||0)*(1-dt*.6);return 1}
  if(b.k=='call'){if(b.t<b.run&&nd<14&&!f.in){go(Math.atan2(-dx,-dz)+(b.d||(b.d=R1()*.7)),5);return 1}b.r=(b.r||0)+dt;f.yaw+=wrap(Math.atan2(dx,dz)+.7*sin(b.r*1.3)-f.yaw)*min(1,dt*6);if(!b.y&&b.r>.7){b.y=1;yell(f,'cops')}if((b.b=(b.b||0)-dt)<0){b.b=.5;if(nd<16)beep(1300,1300,.05,.04,'sine')}
-  if(b.r>4.6){fin();scare(f,5);addHeat(T-(crime.c??-99)<9?.4:1.6);crime.c=T;callN++;toast('A witness called the geese!',2.2);for(let i=0;i<2;i++){beep(620,480,.22,.12,'square',i*.45);beep(480,620,.22,.12,'square',i*.45+.22)}}return 1}
+  if(b.r>4.6){fin();scare(f,5);const pt=b.sv==1;if(pt)petty(1);else{addHeat(T-(crime.c??-99)<9?.4:1.6);crime.c=T}callN++;toast(pt?'Fight reported. One goose is coming':'A witness called the geese!',2.2);for(let i=0;i<2;i++){beep(620,480,.22,.12,'square',i*.45);beep(480,620,.22,.12,'square',i*.45+.22)}}return 1}
  f.brain=null;return 0};
 const alarm=q=>{addHeat(1.2);toast('They hit the silent alarm!',2);for(let i=0;i<4;i++)beep(980,760,.16,.09,'square',i*.2)};
 // ---------- boxing ----------
@@ -2290,7 +2290,7 @@ const guardHit=f=>{if(pl.dodge>0){pop('DODGE!',[pl.p[0],pl.p[1]+.5,pl.p[2]],.7);
 const canGrab=f=>!f.kid&&!f.doll&&!f.held&&!f.par&&!(f.out>0)&&!f.grabbing&&!f.hop,hold1=(f,g,h=-1)=>{held={f,g,t:0,h,v:[0,0,0]};if(f){f.held=1;f.brain=null;f.mad=0;f.sw=0;f.stg=0;f.cower=0;yell(f,'grab');crime(f,1)}else{g.held=1;honk(.4)}thud(.5);xr.buzz(.7,h<0?undefined:h);useSt(6)};
 const grabKey=()=>{if(held)return dropHeld();if(end||pl.car||pl.jack||pl.tum>0)return;let b=null,d=1.75,gz=null;for(const f of folk){if(!canGrab(f)||abs(f.y+.8-pl.p[1])>1.4)continue;const l=hyp(f.x-pl.p[0],f.z-pl.p[2]);if(l<d&&abs(wrap(Math.atan2(f.x-pl.p[0],f.z-pl.p[2])-pl.yaw))<1.3){d=l;b=f;gz=null}}for(const g of geese){const l=hyp(g.p[0]-pl.p[0],g.p[2]-pl.p[2]);if(l<d&&abs(g.p[1]+.8-pl.p[1])<1.6){d=l;gz=g;b=null}}if(b||gz){if(b&&(b.gang!==undefined&&b.hp>2&&!(b.dz>0))&&Math.random()<.5){toast('They shook you off! Soften them up first',1.6);if(!(b.mad>0))rally(b);return}gun.k&&(gun.k=0);hold1(b,gz)}else toast('Nobody close enough to grab',1.2)};
 const dropHeld=()=>{const{f,g}=held;held=null;if(f){f.held=0;f.y=groundH(f.x,f.z);if(f.gang!==undefined)rally(f);else scare(f,6)}else{g.held=0;g.st=.8}};
-const throwHeld=v=>{if(!held)return;const{f,g}=held;held=null;v=v||[sin(pl.yaw)*9.5+pl.v[0]*.5,4.4,cos(pl.yaw)*9.5+pl.v[2]*.5];useSt(12);pl.bop=pl.pd=.4;pl.pk=1;pl.pf=1;beep(200,520,.2,.2);xr.buzz(1);if(f){f.held=0;f.hp=(f.hp??3)-1;const d=hyp(v[0],v[2])||1;const ko=f.hp<=0;if(ko)folkOut(f,[v[0]/d,v[2]/d],v[1],d,true);else knock(f,v,0,1.3);f.thr=T+1.6;if(!f.in)addHeat(.3);yell(f,'down')}else{g.held=0;g.st=3;g.v=v;g.thr=T+1.4}};
+const throwHeld=v=>{if(!held)return;const{f,g}=held;held=null;v=v||[sin(pl.yaw)*9.5+pl.v[0]*.5,4.4,cos(pl.yaw)*9.5+pl.v[2]*.5];useSt(12);pl.bop=pl.pd=.4;pl.pk=1;pl.pf=1;beep(200,520,.2,.2);xr.buzz(1);if(f){f.held=0;f.hp=(f.hp??3)-1;const d=hyp(v[0],v[2])||1;const ko=f.hp<=0;if(ko)folkOut(f,[v[0]/d,v[2]/d],v[1],d,true);else knock(f,v,0,1.3);f.thr=T+1.6;if(!f.in)petty(.3);yell(f,'down')}else{g.held=0;g.st=3;g.v=v;g.thr=T+1.4}};
 const heldStep=dt=>{if(!held)return;const{f,g,h}=held;held.t+=dt;useSt(dt*4);if(end||pl.car||pl.tum>0||pl.st<=0||f&&!folk.includes(f)||g&&!geese.includes(g)){dropHeld();return}
  let p,y=pl.yaw;if(h>=0){const H=xr.h[h];if(!H.p)return;p=[H.p[0],H.p[1],H.p[2]];if(held.lp){const v=[0,1,2].map(i=>(p[i]-held.lp[i])/dt);for(let i=0;i<3;i++)held.v[i]=lerp(held.v[i],v[i],.35)}held.lp=[...p];p[1]-=1.02;const ox=p[0]-pl.p[0],oz=p[2]-pl.p[2],ol=hyp(ox,oz)||1,oo=.32;p[0]+=ox/ol*oo;p[2]+=oz/ol*oo}else{const q=rotY(y,0,.78);p=[pl.p[0]+q[0],pl.p[1]-.66,pl.p[2]+q[1]]}
  if(f){f.x=p[0];f.z=p[2];f.y=max(p[1],groundH(p[0],p[2]));f.yaw=h>=0?Math.atan2(pl.p[0]-p[0],pl.p[2]-p[2]):y+PI;f.sayT=max(0,(f.sayT||0)-dt);const lim=f.gang!==undefined?3.4:7;if(held.t>lim){toast('They wriggled free!',1.3);const q=f;dropHeld();if(q.gang===undefined&&Math.random()<.5){q.brain=null;q.mad=12;q.hunt=true}}}else{g.p=[p[0],p[1]+(h>=0?.35:.5),p[2]];g.v=[0,0,0];g.yaw=y;g.st=1;if(Math.random()<dt*3)honk(.2)}};
